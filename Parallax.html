@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    /* Parallax layers */
+    .parallax {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+    .parallax img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .stars {
+      animation: moveStars 60s linear infinite;
+      z-index: 1;
+    }
+    .mountain {
+      bottom: 0;
+      z-index: 2;
+    }
+    @keyframes moveStars {
+      from {transform: translateY(0);}
+      to {transform: translateY(-200px);}
+    }
+
+    /* Container glass effect */
+    .container {
+      width: 360px;
+      padding: 30px;
+      border-radius: 15px;
+      backdrop-filter: blur(15px);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      text-align: center;
+      transition: all 0.5s ease;
+      animation: fadeIn 1s ease forwards;
+    }
+    .container h2 {
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 8px 0;
+      border: none;
+      outline: none;
+      border-radius: 8px;
+      font-size: 15px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+    input::placeholder {
+      color: #eee;
+    }
+    .btn {
+      width: 95%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(to right, #ff416c, #ff4b2b);
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+    .link {
+      margin-top: 15px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    /* Halaman setelah login */
+    .hidden {
+      display: none;
+    }
+    .socials {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .socials a {
+      text-decoration: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease;
+    }
+    .socials a:hover {
+      transform: scale(1.08) rotate(-1deg);
+    }
+
+    /* Tombol logout */
+    .logout-btn {
+      background: linear-gradient(135deg, #232526, #414345);
+      border: none;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-bottom: 15px;
+      transition: 0.3s;
+    }
+    .logout-btn:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    /* Efek transisi */
+    .fadeIn {
+      animation: fadeIn 1s ease forwards;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Parallax -->
+  <div class="parallax">
+    <img src="https://www.pngkit.com/png/full/4-44661_sky-png.png" class="stars">
+    <img src="https://pngimg.com/d/mountain_PNG18.png" class="mountain">
+  </div>
+
+  <!-- Login -->
+  <div class="container" id="loginPage">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username" required>
+    <input type="password" id="password" placeholder="Password (angka saja)" required>
+    <button class="btn" onclick="login()">Masuk</button>
+    <div class="link" onclick="showRegister()">Belum punya akun? Daftar</div>
+  </div>
+
+  <!-- Register -->
+  <div class="container hidden" id="registerPage">
+    <h2>Daftar Akun</h2>
+    <input type="text" id="newUser" placeholder="Username baru" required>
+    <input type="password" id="newPass" placeholder="Password (angka saja)" required>
+    <button class="btn" onclick="register()">Daftar</button>
+    <div class="link" onclick="showLogin()">Sudah punya akun? Login</div>
+  </div>
+
+  <!-- Halaman setelah login -->
+  <div class="container hidden" id="homePage">
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    <h2>Selamat Datang 🎉</h2>
+    <p>Pilih Sosial Media:</p>
+    <div class="socials">
+      <a href="https://youtube.com" target="_blank">📺 YouTube</a>
+      <a href="https://instagram.com" target="_blank">📸 Instagram</a>
+      <a href="https://tiktok.com" target="_blank">🎵 TikTok</a>
+    </div>
+  </div>
+
+  <script>
+    let accounts = [{user: "admin", pass: "1234"}]; // default akun
+
+    function showRegister() {
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("registerPage").classList.remove("hidden");
+    }
+    function showLogin() {
+      document.getElementById("registerPage").classList.add("hidden");
+      document.getElementById("loginPage").classList.remove("hidden");
+    }
+
+    function register() {
+      let user = document.getElementById("newUser").value;
+      let pass = document.getElementById("newPass").value;
+
+      if(user && /^[0-9]+$/.test(pass)) {
+        accounts.push({user, pass});
+        alert("Akun berhasil dibuat! Silakan login.");
+        showLogin();
+      } else {
+        alert("Password hanya boleh angka!");
+      }
+    }
+
+    function login() {
+      let user = document.getElementById("username").value;
+      let pass = document.getElementById("password").value;
+
+      let found = accounts.find(acc => acc.user === user && acc.pass === pass);
+
+      if(found) {
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("registerPage").classList.add("hidden");
+        let home = document.getElementById("homePage");
+        home.classList.remove("hidden");
+        home.classList.add("fadeIn");
+      } else {
+        alert("Username atau password salah!");
+      }
+    }
+
+    function logout() {
+      document.getElementById("homePage").classList.add("hidden");
+      document.getElementById("loginPage").classList.remove("hidden");
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+    }
+  </script>
+</body>
+</html>
